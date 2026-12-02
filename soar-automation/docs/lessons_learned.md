@@ -1,0 +1,7 @@
+# Lessons Learned — SOAR & Response Automation
+
+1. **Default Outbound Rules on New Security Groups:** Creating a new AWS Security Group blocks inbound traffic by default but still allows all outbound traffic (`0.0.0.0/0`). Explicitly revoking default egress rules (`revoke_security_group_egress`) is mandatory for true bidirectional EC2 isolation.
+2. **Forensics-First IAM Containment:** Setting a compromised IAM access key to `Inactive` instead of immediately deleting it stops attacker access instantly while preserving CloudTrail attribution for forensic timelines.
+3. **AWS 2-Key IAM Limit & Secret Hygiene:** IAM users are limited to 2 access keys. Checking `list_access_keys` before creating a replacement prevents `LimitExceeded` failures, and `SecretAccessKey` values must never be written to CloudWatch Logs.
+4. **Idempotency & Guardrails:** Checking `IncidentStatus=Isolated` tags and maintaining a `PROTECTED_USERS` allowlist (e.g., `break-glass-admin`) prevents duplicate automation runs and accidental lockouts.
+5. **Parallel Development with Mock Events:** Using `unittest.mock` with realistic GuardDuty/Security Hub JSON payloads eliminated team bottlenecks and allowed full verification before live AWS integration.

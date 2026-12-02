@@ -1,0 +1,15 @@
+{
+  "source": ["aws.guardduty", "aws.securityhub"],
+  "detail-type": [
+    "GuardDuty Finding",
+    "Security Hub Findings - Custom Action"
+  ],
+  "detail": {
+    "type": [
+      { "prefix": "UnauthorizedAccess:IAMUser/" },
+      { "prefix": "CredentialAccess:IAMUser/" },
+      { "prefix": "Persistence:IAMUser/" },
+      { "prefix": "Stealth:IAMUser/" }
+    ]
+  }
+}

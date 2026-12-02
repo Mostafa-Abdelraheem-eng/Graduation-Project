@@ -1,0 +1,13 @@
+{
+  "source": "aws.guardduty",
+  "detail-type": "GuardDuty Finding",
+  "detail": {
+    "id": "gd-ec2-test-001",
+    "type": "UnauthorizedAccess:EC2/SSHBruteForce",
+    "resource": {
+      "instanceDetails": {
+        "instanceId": "i-0123456789abcdef0"
+      }
+    }
+  }
+}

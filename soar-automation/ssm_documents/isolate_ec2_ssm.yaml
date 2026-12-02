@@ -1,0 +1,42 @@
+description: >-
+  SOAR Automation Runbook to isolate a compromised EC2 instance by attaching
+  a zero-traffic Quarantine Security Group and tagging the instance.
+schemaVersion: '0.3'
+parameters:
+  InstanceId:
+    type: String
+    description: (Required) The ID of the compromised EC2 instance.
+  QuarantineSecurityGroupId:
+    type: String
+    description: (Required) The ID of the Quarantine Security Group (no ingress/egress).
+  IncidentId:
+    type: String
+    description: (Optional) Finding or Incident ID for audit tracking.
+    default: 'manual-trigger'
+mainSteps:
+  - name: AttachQuarantineSecurityGroup
+    action: aws:executeAwsApi
+    description: Replace existing security groups with the Quarantine Security Group.
+    inputs:
+      Service: ec2
+      Api: ModifyInstanceAttribute
+      InstanceId: '{{ InstanceId }}'
+      Groups:
+        - '{{ QuarantineSecurityGroupId }}'
+    nextStep: TagIsolatedInstance
+  - name: TagIsolatedInstance
+    action: aws:executeAwsApi
+    description: Tag the EC2 instance with isolation status and incident reference.
+    inputs:
+      Service: ec2
+      Api: CreateTags
+      Resources:
+        - '{{ InstanceId }}'
+      Tags:
+        - Key: IncidentStatus
+          Value: Isolated
+        - Key: IncidentId
+          Value: '{{ IncidentId }}'
+        - Key: IsolatedBy
+          Value: SOAR-SSM-Automation
+    isEnd: true 
