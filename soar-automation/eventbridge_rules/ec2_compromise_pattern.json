@@ -1,15 +1,14 @@
 {
-  "source": ["aws.guardduty", "aws.securityhub"],
-  "detail-type": [
-    "GuardDuty Finding",
-    "Security Hub Findings - Custom Action"
-  ],
+  "source": ["aws.guardduty"],
+  "detail-type": ["GuardDuty Finding"],
   "detail": {
     "type": [
       { "prefix": "UnauthorizedAccess:EC2/" },
       { "prefix": "Backdoor:EC2/" },
       { "prefix": "CryptoCurrency:EC2/" },
-      { "prefix": "Trojan:EC2/" }
-    ]
+      { "prefix": "Trojan:EC2/" },
+      { "prefix": "Impact:EC2/" }
+    ],
+    "severity": [{ "numeric": [">=", 7] }]
   }
 }

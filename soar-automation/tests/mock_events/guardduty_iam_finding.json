@@ -1,14 +1,11 @@
 {
-  "source": "aws.guardduty",
-  "detail-type": "GuardDuty Finding",
+  "version": "0", "id": "evt-iam-0001", "detail-type": "GuardDuty Finding", "source": "aws.guardduty",
+  "account": "111122223333", "region": "us-east-1",
   "detail": {
-    "id": "gd-iam-test-002",
-    "type": "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS",
+    "id": "gd-finding-iam-0001", "type": "UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom", "severity": 8,
     "resource": {
-      "accessKeyDetails": {
-        "userName": "lab-compromised-user",
-        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
-      }
+      "resourceType": "AccessKey",
+      "accessKeyDetails": { "accessKeyId": "AKIAIOSFODNN7EXAMPLE", "principalId": "AIDAEXAMPLE", "userType": "IAMUser", "userName": "test-leaked-user" }
     }
   }
 }
