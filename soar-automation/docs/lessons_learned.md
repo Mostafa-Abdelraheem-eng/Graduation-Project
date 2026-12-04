@@ -1,7 +1,7 @@
 # Lessons Learned — SOAR & Response Automation
 
-1. **Default Outbound Rules on New Security Groups:** Creating a new AWS Security Group blocks inbound traffic by default but still allows all outbound traffic (`0.0.0.0/0`). Explicitly revoking default egress rules (`revoke_security_group_egress`) is mandatory for true bidirectional EC2 isolation.
-2. **Forensics-First IAM Containment:** Setting a compromised IAM access key to `Inactive` instead of immediately deleting it stops attacker access instantly while preserving CloudTrail attribution for forensic timelines.
-3. **AWS 2-Key IAM Limit & Secret Hygiene:** IAM users are limited to 2 access keys. Checking `list_access_keys` before creating a replacement prevents `LimitExceeded` failures, and `SecretAccessKey` values must never be written to CloudWatch Logs.
-4. **Idempotency & Guardrails:** Checking `IncidentStatus=Isolated` tags and maintaining a `PROTECTED_USERS` allowlist (e.g., `break-glass-admin`) prevents duplicate automation runs and accidental lockouts.
-5. **Parallel Development with Mock Events:** Using `unittest.mock` with realistic GuardDuty/Security Hub JSON payloads eliminated team bottlenecks and allowed full verification before live AWS integration.
+1. **Key Deactivation Alone Does Not Stop Active Sessions:** Deactivating an IAM access key does not invalidate active AWS Console sessions or temporary STS credentials. Attaching `AWSDenyAll` and revoking `AssumedRole` sessions via `aws:TokenIssueTime` provides immediate containment.
+2. **Isolate All ENIs & Revoke Default Egress:** `ModifyInstanceAttribute` only updates the primary ENI, and new Security Groups allow all outbound traffic by default. Isolating all attached network interfaces and revoking default egress ensures true bidirectional containment.
+3. **Forensics Before & After Containment:** Capturing EBS snapshots and keeping compromised IAM keys `Inactive` (rather than deleting them) preserves forensic evidence without blocking rapid containment.
+4. **IAM-Level Guardrails & Safe Defaults:** Enforcing explicit `Deny` rules on `break-glass` accounts in `template.yaml` (not just in Python code) and defaulting to `DryRun=true` prevents accidental lockouts or production outages.
+5. **Idempotency, Rollback & Offline Verification:** Using an `Isolating` lock tag with automatic rollback on SSM failure, handling SG creation race conditions, and maintaining 34 `unittest.mock` tests eliminated team bottlenecks and caught edge cases early.
